@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trivia de Conocimientos Generales</title>
+
+  <!-- Animate.css -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(135deg, #dfe9f3, #ffffff);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .quiz-container {
+      width: 100%;
+      max-width: 760px;
+      background: #ffffff;
+      border-radius: 18px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.12);
+      padding: 28px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .header h1 {
+      margin: 0 0 10px;
+      color: #1f3c88;
+      font-size: 2rem;
+    }
+
+    .header p {
+      margin: 0;
+      color: #555;
+      font-size: 1rem;
+    }
+
+    .progress {
+      margin: 20px 0;
+      font-weight: bold;
+      color: #444;
+      text-align: right;
+    }
+
+    .question-box {
+      background: #f7faff;
+      border-left: 6px solid #1f3c88;
+      padding: 18px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+
+    .question {
+      font-size: 1.2rem;
+      color: #222;
+      margin: 0;
+    }
+
+    .options {
+      display: grid;
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .option-btn {
+      width: 100%;
+      border: none;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: #eef3ff;
+      color: #222;
+      font-size: 1rem;
+      text-align: left;
+      cursor: pointer;
+      transition: 0.25s ease;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+
+    .option-btn:hover:not(:disabled) {
+      background: #dce8ff;
+      transform: translateY(-1px);
+    }
+
+    .option-btn:disabled {
+      cursor: not-allowed;
+    }
+
+    .correct {
+      background: #2e7d32 !important;
+      color: white !important;
+    }
+
+    .incorrect {
+      background: #c62828 !important;
+      color: white !important;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 24px;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    .score-live {
+      color: #444;
+      font-weight: bold;
+    }
+
+    .next-btn, .restart-btn {
+      border: none;
+      background: #1f3c88;
+      color: white;
+      padding: 12px 22px;
+      font-size: 1rem;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.25s ease;
+    }
+
+    .next-btn:hover:not(:disabled),
+    .restart-btn:hover {
+      background: #16316f;
+    }
+
+    .next-btn:disabled {
+      background: #9fa8c7;
+      cursor: not-allowed;
+    }
+
+    .result-box {
+      text-align: center;
+      padding: 15px 10px;
+    }
+
+    .result-box h2 {
+      color: #1f3c88;
+      margin-bottom: 10px;
+      font-size: 2rem;
+    }
+
+    .result-box p {
+      font-size: 1.1rem;
+      color: #333;
+      margin: 10px 0;
+    }
+
+    .feedback {
+      margin-top: 18px;
+      padding: 14px;
+      border-radius: 10px;
+      background: #f0f6ff;
+      color: #1d3557;
+      font-weight: bold;
+    }
+
+    @media (max-width: 600px) {
+      .header h1 {
+        font-size: 1.6rem;
+      }
+
+      .question {
+        font-size: 1.05rem;
+      }
+
+      .option-btn {
+        font-size: 0.95rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="quiz-container animate__animated animate__fadeIn">
+    <div id="quiz-content">
+      <div class="header">
+        <h1>Trivia Escolar</h1>
+        <p>Conocimientos generales para estudiantes de secundaria</p>
+      </div>
+
+      <div class="progress" id="progress">Pregunta 1 de 10</div>
+
+      <div class="question-box animate__animated animate__fadeIn" id="question-box">
+        <p class="question" id="question">Aquí va la pregunta</p>
+      </div>
+
+      <div class="options" id="options"></div>
+
+      <div class="controls">
+        <div class="score-live" id="score-live">Puntaje: 0</div>
+        <button class="next-btn" id="next-btn" disabled>Siguiente</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        question: "¿Cuál es el planeta más grande del sistema solar?",
+        options: ["Marte", "Júpiter", "Venus", "Saturno"],
+        correct: 1
+      },
+      {
+        question: "¿Cuánto es 8 x 7?",
+        options: ["54", "56", "64", "48"],
+        correct: 1
+      },
+      {
+        question: "¿Cuál es la capital de México?",
+        options: ["Guadalajara", "Monterrey", "Ciudad de México", "Toluca"],
+        correct: 2
+      },
+      {
+        question: "¿Qué órgano bombea la sangre en el cuerpo humano?",
+        options: ["Pulmón", "Cerebro", "Estómago", "Corazón"],
+        correct: 3
+      },
+      {
+        question: "¿Qué océano está al este de México?",
+        options: ["Océano Pacífico", "Océano Atlántico", "Océano Índico", "Océano Ártico"],
+        correct: 1
+      },
+      {
+        question: "¿Qué lenguaje se usa para estructurar páginas web?",
+        options: ["Python", "HTML", "Java", "C++"],
+        correct: 1
+      },
+      {
+        question: "¿Cuántos días tiene una semana?",
+        options: ["5", "6", "7", "8"],
+        correct: 2
+      },
+      {
+        question: "¿Cuál es el símbolo químico del agua?",
+        options: ["O2", "CO2", "H2O", "NaCl"],
+        correct: 2
+      },
+      {
+        question: "¿Quién escribió 'Don Quijote de la Mancha'?",
+        options: ["Octavio Paz", "Gabriel García Márquez", "Miguel de Cervantes", "Sor Juana"],
+        correct: 2
+      },
+      {
+        question: "¿Qué animal es conocido como el rey de la selva?",
+        options: ["Tigre", "Elefante", "León", "Jaguar"],
+        correct: 2
+      }
+    ];
+
+    let currentQuestion = 0;
+    let score = 0;
+    let answered = false;
+
+    const progressEl = document.getElementById("progress");
+    const questionEl = document.getElementById("question");
+    const optionsEl = document.getElementById("options");
+    const nextBtn = document.getElementById("next-btn");
+    const scoreLiveEl = document.getElementById("score-live");
+    const quizContent = document.getElementById("quiz-content");
+    const questionBox = document.getElementById("question-box");
+
+    function loadQuestion() {
+      answered = false;
+      nextBtn.disabled = true;
+      optionsEl.innerHTML = "";
+
+      const q = questions[currentQuestion];
+      progressEl.textContent = `Pregunta ${currentQuestion + 1} de ${questions.length}`;
+      questionEl.textContent = q.question;
+      scoreLiveEl.textContent = `Puntaje: ${score}`;
+
+      questionBox.classList.remove("animate__fadeIn");
+      void questionBox.offsetWidth;
+      questionBox.classList.add("animate__animated", "animate__fadeIn");
+
+      q.options.forEach((option, index) => {
+        const button = document.createElement("button");
+        button.className = "option-btn animate__animated animate__fadeInUp";
+        button.style.animationDelay = `${index * 0.08}s`;
+        button.textContent = option;
+        button.addEventListener("click", () => selectAnswer(index, button));
+        optionsEl.appendChild(button);
+      });
+    }
+
+    function selectAnswer(selectedIndex, selectedButton) {
+      if (answered) return;
+
+      answered = true;
+      nextBtn.disabled = false;
+
+      const correctIndex = questions[currentQuestion].correct;
+      const allButtons = document.querySelectorAll(".option-btn");
+
+      allButtons.forEach((btn, index) => {
+        btn.disabled = true;
+
+        if (index === correctIndex) {
+          btn.classList.add("correct");
+        }
+
+        if (index === selectedIndex && selectedIndex !== correctIndex) {
+          btn.classList.add("incorrect");
+        }
+      });
+
+      if (selectedIndex === correctIndex) {
+        score++;
+        scoreLiveEl.textContent = `Puntaje: ${score}`;
+      }
+    }
+
+    function getFeedback(score, total) {
+      if (score === total) {
+        return "¡Excelente! Contestaste todo correctamente. Tienes muy buenos conocimientos generales.";
+      } else if (score >= 8) {
+        return "¡Muy bien! Tienes un gran resultado. Solo te faltaron unas pocas.";
+      } else if (score >= 6) {
+        return "Buen trabajo. Vas bien, pero todavía puedes mejorar con un poco más de práctica.";
+      } else if (score >= 4) {
+        return "Regular. Te recomendamos repasar más temas de cultura general.";
+      } else {
+        return "Sigue practicando. Lo importante es aprender y volver a intentarlo.";
+      }
+    }
+
+    function showResults() {
+      const feedback = getFeedback(score, questions.length);
+
+      quizContent.innerHTML = `
+        <div class="result-box animate__animated animate__zoomIn">
+          <h2>Resultado Final</h2>
+          <p><strong>Tu puntaje fue: ${score} / ${questions.length}</strong></p>
+          <div class="feedback">${feedback}</div>
+          <p style="margin-top:20px;">¡Gracias por participar en la trivia!</p>
+          <button class="restart-btn" onclick="restartQuiz()">Reintentar</button>
+        </div>
+      `;
+    }
+
+    function restartQuiz() {
+      currentQuestion = 0;
+      score = 0;
+      quizContent.innerHTML = `
+        <div class="header">
+          <h1>Trivia Escolar</h1>
+          <p>Conocimientos generales para estudiantes de secundaria</p>
+        </div>
+
+        <div class="progress" id="progress">Pregunta 1 de 10</div>
+
+        <div class="question-box animate__animated animate__fadeIn" id="question-box">
+          <p class="question" id="question">Aquí va la pregunta</p>
+        </div>
+
+        <div class="options" id="options"></div>
+
+        <div class="controls">
+          <div class="score-live" id="score-live">Puntaje: 0</div>
+          <button class="next-btn" id="next-btn" disabled>Siguiente</button>
+        </div>
+      `;
+
+      bindElements();
+      loadQuestion();
+    }
+
+    function bindElements() {
+      window.progressEl = document.getElementById("progress");
+      window.questionEl = document.getElementById("question");
+      window.optionsEl = document.getElementById("options");
+      window.nextBtn = document.getElementById("next-btn");
+      window.scoreLiveEl = document.getElementById("score-live");
+      window.questionBox = document.getElementById("question-box");
+
+      nextBtn.addEventListener("click", () => {
+        currentQuestion++;
+        if (currentQuestion < questions.length) {
+          loadQuestion();
+        } else {
+          showResults();
+        }
+      });
+    }
+
+    nextBtn.addEventListener("click", () => {
+      currentQuestion++;
+      if (currentQuestion < questions.length) {
+        loadQuestion();
+      } else {
+        showResults();
+      }
+    });
+
+    loadQuestion();
+  </script>
+</body>
+</html>
